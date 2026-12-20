@@ -5,17 +5,17 @@ You write **one file**: `videos/<name>/script.yaml`. You never edit library code
 
 ## Workflow (do these in order)
 
-1. `python -m blueprint new <name>`: creates `videos/<name>/script.yaml` from a template. (Or copy `videos/softmax/script.yaml`.)
+1. `bp new <name>`: creates `videos/<name>/script.yaml` from a template. (Or copy `videos/softmax/script.yaml`.)
 2. Write the script (rules below). Aim for 6-10 scenes of 2-4 steps each.
-3. `python -m blueprint check videos/<name>`: validates without rendering. Every problem prints with its
+3. `bp check videos/<name>`: validates without rendering. Every problem prints with its
    line number and a "Did you mean". Fix them all and re-run until it prints `OK`.
-4. `python -m blueprint render videos/<name> --format reel --draft --stills`: fast draft render. It also saves
+4. `bp render videos/<name> --format reel --draft --stills`: fast draft render. It also saves
    a PNG at the end of every step in `videos/<name>/renders/stills/`.
 5. **Open the PNGs and look at them.** Check the checklist at the bottom. Fix and re-render only what changed
    with `--only <scene_class_name>` (the scene `id` in CamelCase, e.g. `step_one` -> `StepOne`).
 6. Repeat for `--format long` if the script has long-form. `--final` renders 1080p/60fps.
 
-Run commands from the repo root with `.venv\Scripts\python.exe -m blueprint ...`.
+Run `bp ...` from any terminal (`bp.cmd` fixes the LaTeX PATH and switches to the repo folder, so `videos/...` paths work).
 
 ## Mental model
 
