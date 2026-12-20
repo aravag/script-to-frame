@@ -34,6 +34,8 @@ class FormatProfile:
     min_code_px: int  # monospace code is denser, so it gets its own floor
     duration_scale: float  # multiplier on default animation durations
     stacked: bool  # True: main/aux stack vertically; False: side by side
+    body_px: int = 48  # default size for labels and callouts
+    title_px: int = 76  # default size for titles
 
     @property
     def is_vertical(self) -> bool:
@@ -96,6 +98,8 @@ FORMATS: dict[str, FormatProfile] = {
         min_code_px=26,
         duration_scale=1.25,
         stacked=False,
+        body_px=38,
+        title_px=64,
     ),
 }
 

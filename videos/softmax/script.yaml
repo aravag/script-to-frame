@@ -1,0 +1,142 @@
+# What is softmax?  (YAML port of softmax.py; every `say` line is a DRAFT for Rocket to rewrite)
+title: What is softmax?
+theme: blueprint3b1b
+formats: [reel, short, long]
+
+# Reusable pieces: anchors let a later scene rebuild what an earlier scene left on screen.
+_anchors:
+  chart_logits: &chart_logits
+    component: BarChart
+    id: chart
+    values: [2.0, 1.0, 0.1, -1.0]
+    labels: [LEFT, RIGHT, JUMP, RUN]
+    decimals: 1
+    region: aux
+
+scenes:
+  - id: hook
+    steps:
+      - say: "My agent is playing a platformer, and there's an enemy right ahead. [[enemy]]"
+        do:
+          - show: { component: Group, id: game, arrange: down, buff: 0.7, region: body,
+                    children: [ { component: Level, id: level },
+                                { component: ButtonRow, id: btns, labels: [LEFT, RIGHT, JUMP, RUN] } ] }
+      - say: "Every frame, it has to press one of four buttons. [[buttons]]"
+        do:
+          - call: { target: btns, verb: light, args: { i: 3 } }
+            at: buttons
+      - say: "So how does it decide? [[question]]"
+        do:
+          - show: { component: Title, id: t, text: "How does it pick a button?", region: title }
+            at: question
+          - call: { target: btns, verb: roulette, args: { order: [0, 1, 2, 3, 1, 2], final: 3 } }
+      - run_time: 0.5
+        do:
+          - clear: true
+
+  - id: raw_scores
+    steps:
+      - say: "A neural network looks at the screen and scores every button. [[forward]]"
+        do:
+          - show: { component: Title, id: t, text: "Raw scores (logits)", region: title }
+            together: true
+          - show: { component: NeuralLayer, id: net, layers: [3, 5, 4],
+                    output_labels: [LEFT, RIGHT, JUMP, RUN], region: main }
+          - call: { target: net, verb: forward }
+            at: forward
+      - say: "These raw scores are called logits. [[bars]]"
+        do:
+          - show: *chart_logits
+            at: bars
+      - say: "But they aren't probabilities: one is negative, [[neg]] and they don't add up to one."
+        do:
+          - show: { component: Callout, id: note, color: red, region: footer,
+                    text: "these aren't probabilities: one's negative, and they don't add to 1",
+                    target: chart.bar_3, edge: right, elbow: true }
+            at: neg
+      - run_time: 0.6
+        do:
+          - hide: [net, note, t]
+
+  - id: step_one
+    setup:
+      - *chart_logits
+    steps:
+      - say: "Step one: raise e to the power of each score. [[curve]]"
+        do:
+          - show: { component: Title, id: t, text: "Step 1: make it positive", region: title,
+                    t2c: { "Step 1:": blue } }
+            together: true
+          - show: { component: FunctionPlot, id: plot, function: exp, x_range: [-1.5, 2.5, 1],
+                    y_range: [0, 8, 2], label: "y = e^x", region: main }
+            at: curve
+      - say: "The bars follow: [[morph]] seven point three nine, two point seven two, and so on."
+        do:
+          - call: { target: chart, verb: animate_values, args: { values: [7.389, 2.718, 1.105, 0.368], decimals: 3 } }
+            at: morph
+      - say: "Bigger stays bigger, and the negative one becomes a small positive. [[key]]"
+        do:
+          - show: { component: Label, id: note, text: "bigger stays bigger · negatives become small positives",
+                    muted: false, region: footer }
+            at: key
+      - run_time: 0.6
+        do:
+          - hide: [plot, note, t]
+
+  # The stacked bar + fraction rows are bespoke geometry: keep the hand-written scene.
+  - id: step_two
+    python: softmax.py:StepTwo
+
+  - id: formula
+    steps:
+      - say: "Put both steps together and you get the softmax formula. [[lhs]]"
+        do:
+          - show: { component: Title, id: t, text: "Put together", region: title }
+            together: true
+          - show: { component: Equation, id: lhs, region: body,
+                    parts: [[lhs, "\\mathrm{softmax}(z_1)"], [eq, "="]] }
+            at: lhs
+      - say: "Divide, and every score becomes a probability. [[whole]]"
+        do:
+          - highlight: { target: lhs, kind: box, color: green }
+            at: whole
+      - run_time: 0.5
+        do:
+          - clear: true
+
+  - id: code
+    steps:
+      - say: "In code, softmax is just two lines. [[type]]"
+        do:
+          - show: { component: Title, id: t, text: "In code", region: title }
+            together: true
+          - show: { component: CodeBlock, id: code, language: python, filename: softmax.py, region: main,
+                    grow: true,
+                    code: "import numpy as np\n\ndef softmax(z):\n    e = np.exp(z - np.max(z))\n    return e / e.sum()\n" }
+            at: type
+      - say: "n p dot exp is step one, [[exp]] and dividing by the sum is step two. [[div]]"
+        do:
+          - highlight: { target: code, line: 4, text: "np.exp(", kind: underline, color: blue }
+            at: exp
+          - highlight: { target: code, line: 5, text: "e / e.sum()", kind: underline, color: yellow }
+            at: div
+      - say: "But notice: we subtract the biggest score first. [[max]]"
+        do:
+          - highlight: { target: code, line: 4, text: "- np.max(z)", kind: box, color: yellow }
+            at: max
+      - run_time: 0.5
+        do:
+          - clear: true
+
+  - id: outro
+    steps:
+      - say: "Next time: how the agent learns which buttons actually pay off. [[next]]"
+        do:
+          - show: { component: Stinger, id: logo, name: BLUEPRINT, region: main }
+            together: true
+          - show: { component: Label, id: nxt, text: "next: how the agent learns from rewards",
+                    muted: false, region: aux }
+            at: next
+      - run_time: 1.0
+        do:
+          - wait: 0.5

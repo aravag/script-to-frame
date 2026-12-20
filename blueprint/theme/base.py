@@ -23,6 +23,7 @@ class Palette:
     red: str
     orange: str
     purple: str
+    panel: str = "#131E30"  # card / keycap fill, one step lighter than the background
 
 
 @dataclass(frozen=True)

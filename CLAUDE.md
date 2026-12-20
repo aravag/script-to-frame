@@ -1,7 +1,9 @@
 # Blueprint — conventions
 
 - Build plan: `PLAN.md`. Work phase by phase; don't start a phase until the previous one's acceptance checks pass.
-- **Before writing a video script, read `docs/AUTHORING.md`** (written in Phase 7).
+- **To make a video: read `docs/AUTHORING.md` then `docs/COMPONENTS.md`, write `videos/<name>/script.yaml`, then
+  `.venv\Scripts\python.exe -m blueprint check|render`. Don't read or edit library code for this.**
+  Regenerate COMPONENTS.md with `python -m blueprint.compiler.docs` after changing the registry.
 - Python 3.11+, type hints, `ruff` + `pytest`. Small functions, a plain-language comment above each step.
 - Components never hard-code screen coordinates (use `layout/` regions) or colors (use the active theme).
 - Render env: Windows, `.venv` (Python 3.14, Manim 0.22.1), MiKTeX at

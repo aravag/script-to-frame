@@ -38,7 +38,7 @@ def fit_to(
     # Step 2: warn (never silently) when the fitted text ends up too small to read.
     base_px = getattr(mob, "base_font_px", None)
     floor = profile.min_code_px if getattr(mob, "is_code", False) else profile.min_body_px
-    if base_px is not None and base_px * scale < floor - 0.5:
+    if base_px is not None and base_px * scale < floor * 0.95:  # 5% slack: 47 px vs 48 is fine
         log.warning(
             "%s is too small in region %r on %s: text would be %.0f px, minimum is %d px. "
             "Shorten it, split it across steps, or add a per-format layout override.",

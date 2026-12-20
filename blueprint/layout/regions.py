@@ -9,11 +9,11 @@ from dataclasses import dataclass
 
 from blueprint.layout.formats import FormatProfile
 
-REGION_NAMES = ("title", "main", "aux", "footer", "full")
+REGION_NAMES = ("title", "main", "aux", "footer", "body", "full")
 
 # Share of the safe area's height given to the title and footer bands.
-TITLE_SHARE = {"stacked": 0.12, "side": 0.15}
-FOOTER_SHARE = {"stacked": 0.10, "side": 0.10}
+TITLE_SHARE = {"stacked": 0.11, "side": 0.15}
+FOOTER_SHARE = {"stacked": 0.19, "side": 0.14}  # stacked: room for a 3-line callout at 48 px
 MAIN_SHARE_SIDE = 0.55  # in long-form, main takes 55% of the width, aux the rest
 GAP = 0.25  # units between neighbouring regions
 
@@ -71,8 +71,9 @@ def regions_for(profile: FormatProfile) -> dict[str, Region]:
     title = Region("title", full.left, full.right, title_bottom, full.top)
     footer = Region("footer", full.left, full.right, full.bottom, footer_top)
 
-    # Step 2: split what's left into main and aux.
+    # Step 2: split what's left into main and aux; "body" is the two together.
     mid_top, mid_bottom = title_bottom - GAP, footer_top + GAP
+    body = Region("body", full.left, full.right, mid_bottom, mid_top)
     if profile.stacked:
         split = (mid_top + mid_bottom) / 2
         main = Region("main", full.left, full.right, split + GAP / 2, mid_top)
@@ -82,4 +83,4 @@ def regions_for(profile: FormatProfile) -> dict[str, Region]:
         main = Region("main", full.left, split - GAP / 2, mid_bottom, mid_top)
         aux = Region("aux", split + GAP / 2, full.right, mid_bottom, mid_top)
 
-    return {"title": title, "main": main, "aux": aux, "footer": footer, "full": full}
+    return {"title": title, "main": main, "aux": aux, "footer": footer, "body": body, "full": full}

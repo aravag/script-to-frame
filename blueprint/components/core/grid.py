@@ -62,10 +62,21 @@ class GridBackground(VGroup):
         return Line(start, end, stroke_color=color, stroke_width=px_to_stroke(width),
                     stroke_opacity=opacity)
 
-    def drift(self, speed: float = 0.04, direction: tuple[float, float] = (1.0, 0.6)) -> GridBackground:
-        """Slide the grid slowly forever (units/second); wraps every major cell so it never ends."""
+    def drift(self, speed: float = 0.04, direction: tuple[float, float] = (1.0, 0.6),
+              start_time: float = 0.0) -> GridBackground:
+        """Slide the grid slowly forever (units/second); wraps every major cell so it never ends.
+
+        `start_time` is where this scene starts in the whole video, so the grid
+        doesn't jump at cuts between scenes.
+        """
         step = np.array([*direction, 0.0])
         step = step / np.linalg.norm(step) * speed
+
+        # Start where the previous scene's grid left off.
+        initial = np.mod(step * start_time, self.major)
+        initial[2] = 0.0
+        self.shift(initial)
+        self._offset = initial.copy()
 
         # Each frame: move a little, and jump back one major cell once we've drifted that far.
         def update(mob: GridBackground, dt: float) -> None:
