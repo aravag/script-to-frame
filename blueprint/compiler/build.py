@@ -384,6 +384,7 @@ def _scene_class(script: Script, spec: SceneSpec, path: Path, taken: set[str]) -
     from blueprint.scene import BlueprintScene
 
     formats = tuple(spec.formats or script.formats)
+    pace = spec.pace or script.pace
     if spec.python:
         file, _, cls_name = spec.python.partition(":")
         module_spec = importlib.util.spec_from_file_location(f"custom_{path.stem}_{spec.id}", path.parent / file)
@@ -391,7 +392,7 @@ def _scene_class(script: Script, spec: SceneSpec, path: Path, taken: set[str]) -
         module_spec.loader.exec_module(module)
         cls = getattr(module, cls_name)
         taken.add(cls.__name__)
-        cls.formats = formats
+        cls.formats, cls.pace, cls.subtitles = formats, pace, script.subtitles
         return cls
 
     file_name = path.name
@@ -401,6 +402,7 @@ def _scene_class(script: Script, spec: SceneSpec, path: Path, taken: set[str]) -
 
     return type(_class_name(spec.id, taken), (BlueprintScene,), {
         "construct": construct, "grid": spec.grid, "formats": formats,
+        "pace": pace, "subtitles": script.subtitles,
         "__doc__": f"Scene `{spec.id}` compiled from {file_name}.",
     })
 
@@ -518,6 +520,7 @@ class _Runner:
     def run_step(self, step) -> None:
         scene = self.scene
         with scene.step(step.say, min_duration=step.run_time or 0.0) as s:
+            self.show_subtitle(s, step)
             actions = step.do
             i = 0
             while i < len(actions):
@@ -539,6 +542,15 @@ class _Runner:
                         self.fail(exc, action.line)
                 if anims:
                     scene.play(*anims, run_time=run_time)
+
+    def show_subtitle(self, s, step) -> None:
+        """Put this step's caption on screen (it is swapped out when the next step starts)."""
+        self.scene.set_subtitle(None)
+        text = step.subtitle if isinstance(step.subtitle, str) else s.timing.text
+        if not self.scene.subtitles or step.subtitle is False or not text:
+            return
+        s.record.subtitle = text
+        self.scene.set_subtitle(text)
 
     def default_run_time(self, s, actions: list[ActionSpec], next_index: int) -> float:
         """Fill the time until the next mark (clamped), or until the narration ends for the last action."""

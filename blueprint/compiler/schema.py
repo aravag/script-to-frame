@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 FORMAT_NAMES = ("reel", "short", "long")
 ACTION_VERBS = ("show", "hide", "call", "highlight", "wait", "camera", "clear")
@@ -124,12 +124,14 @@ class StepSpec(_Spec):
     say: str | None = None  # the narration line, with optional [[marks]]; also the timing source
     do: list[ActionSpec] = []
     run_time: float | None = None  # minimum length for a step with no narration
+    subtitle: str | bool | None = None  # caption text; false hides it, omitted uses `say:`
 
 
 class SceneSpec(_Spec):
     id: str
     grid: Literal["off", "faint", "full"] = "faint"
     formats: list[Literal["reel", "short", "long"]] | None = None  # None = every format
+    pace: float | None = Field(default=None, gt=0)  # overrides the script's `pace:` for this scene
     python: str | None = None  # "custom.py:ClassName" escape hatch
     setup: list[Any] = []  # components present at the start (carried over from the previous scene)
     steps: list[StepSpec] = []
@@ -147,6 +149,8 @@ class Script(_Spec):
     title: str
     theme: str = "blueprint3b1b"
     formats: list[Literal["reel", "short", "long"]] = list(FORMAT_NAMES)
+    pace: float = Field(default=1.0, gt=0)  # 1.0 normal, 1.3 faster, 0.8 slower
+    subtitles: bool = False  # show each step's narration as a caption
     voice: str | None = None  # path to the recorded narration (used by align and --final)
     scenes: list[SceneSpec]
 

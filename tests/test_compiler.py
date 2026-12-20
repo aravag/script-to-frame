@@ -69,3 +69,14 @@ def test_yaml_syntax_error_reports_a_line(tmp_path: Path) -> None:
 def test_underscore_keys_hold_anchors(tmp_path: Path) -> None:
     text = "_a: &x {component: Title, text: hi}\n" + GOOD
     assert check_script(write(tmp_path, text)).title == "T"
+
+
+def test_pace_and_subtitles_are_accepted(tmp_path: Path) -> None:
+    text = GOOD.replace("title: T\n", "title: T\npace: 1.5\nsubtitles: true\n")
+    script = check_script(write(tmp_path, text))
+    assert script.pace == 1.5 and script.subtitles
+
+
+def test_bad_pace_is_reported_with_its_line(tmp_path: Path) -> None:
+    (msg,) = errors_of(tmp_path, GOOD.replace("title: T\n", "title: T\npace: 0\n"))
+    assert msg.startswith("script.yaml:") and "pace" in msg

@@ -48,6 +48,26 @@ scenes:
           - clear: true
 ```
 
+## Pacing and subtitles (both optional)
+
+```yaml
+title: What is softmax?
+pace: 1.3          # 1.0 normal; bigger = faster, smaller = slower (must be > 0)
+subtitles: true    # show each step's `say:` as a caption at the bottom
+scenes:
+  - id: hook
+    pace: 1.6      # optional: this scene only
+    steps:
+      - say: "Long sentence for the voice. [[m]]"
+        subtitle: "Short caption"   # optional: different caption text
+      - say: "No caption on this one."
+        subtitle: false             # optional: hide the caption for this step
+```
+
+- `pace` scales every step's length and the default animation speed. Explicit `run_time:` and `wait:` are exact seconds and are not scaled.
+- Captions are the `say:` text with the `[[marks]]` removed. A `.srt` file is written next to the video (e.g. `reel_draft.srt`) for YouTube or editors.
+- Captions sit in the `footer` region, so avoid putting other things there when `subtitles: true`.
+
 ## Actions (exactly one verb per action)
 
 | verb | meaning |

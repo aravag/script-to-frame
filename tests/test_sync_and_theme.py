@@ -49,3 +49,27 @@ def test_one_dark_pro_darker_matches_the_spec_table():
     assert C.comment == "#7F848E"
     assert C.line_highlight == "#2C313A"
     assert C.selection == "#677696"
+
+
+def test_pace_scales_step_length_and_marks():
+    slow = estimate_step("One two three. [[a]] Four five six.")
+    fast = estimate_step("One two three. [[a]] Four five six.", pace=2.0)
+    assert fast.duration == pytest.approx(slow.duration / 2)
+    assert fast.marks["a"] == pytest.approx(slow.marks["a"] / 2)
+
+
+def test_srt_has_offsets_and_skips_steps_without_captions(tmp_path):
+    import json
+
+    from blueprint.render import srt_time, write_srt
+
+    assert srt_time(83.5) == "00:01:23,500"
+    for name, dur in (("a", 4.0), ("b", 3.0)):
+        steps = [{"start": 0.5, "end": 2.0, "subtitle": f"hello {name}"},
+                 {"start": 2.0, "end": dur, "subtitle": None}]
+        (tmp_path / f"{name}.steps.json").write_text(json.dumps({"duration": dur, "steps": steps}))
+    out = write_srt([tmp_path / "a.mp4", tmp_path / "b.mp4"], tmp_path / "v.srt")
+    text = out.read_text()
+    assert "00:00:00,500 --> 00:00:02,000\nhello a" in text
+    assert "00:00:04,500 --> 00:00:06,000\nhello b" in text  # second clip starts after the first
+    assert text.count("-->") == 2

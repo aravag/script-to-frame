@@ -82,6 +82,32 @@ def clip_duration(clip: Path) -> float:
     return float(json.loads(clip.with_suffix(".steps.json").read_text(encoding="utf-8"))["duration"])
 
 
+def srt_time(seconds: float) -> str:
+    """Seconds as an SRT timestamp, e.g. 83.5 -> 00:01:23,500."""
+    ms = round(seconds * 1000)
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
+
+def write_srt(clips: Sequence[Path], out: Path) -> Path | None:
+    """Write subtitles for the joined video from each clip's step log; None if nothing has a caption."""
+    entries: list[str] = []
+    offset = 0.0  # where each clip starts in the joined video
+    for clip in clips:
+        log = json.loads(clip.with_suffix(".steps.json").read_text(encoding="utf-8"))
+        for step in log["steps"]:
+            if step.get("subtitle"):
+                entries.append(f"{len(entries) + 1}\n{srt_time(offset + step['start'])} --> "
+                               f"{srt_time(offset + step['end'])}\n{step['subtitle']}\n")
+        offset += float(log["duration"])
+    if not entries:
+        return None
+    out.write_text("\n".join(entries), encoding="utf-8")
+    return out
+
+
 def render_video(
     scenes: Sequence[type],
     fmt: str,
@@ -108,4 +134,6 @@ def render_video(
                          time_offset=offset)
         clips.append(clip)
         offset += clip_duration(clip)
-    return concat(clips, out_dir / f"{fmt}_{quality}.mp4")
+    video = concat(clips, out_dir / f"{fmt}_{quality}.mp4")
+    write_srt(clips, video.with_suffix(".srt"))
+    return video

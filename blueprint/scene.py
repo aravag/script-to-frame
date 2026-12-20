@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from manim import Animation, ManimColor, Mobject, MovingCameraScene
+from manim import DOWN, Animation, ManimColor, Mobject, MovingCameraScene
 
 from blueprint.components.core.grid import GridBackground
 from blueprint.components.core.placement import fit_to
@@ -28,11 +28,15 @@ class BlueprintScene(MovingCameraScene):
       grid: "off" | "faint" | "full"
       grid_drift: units/second the grid slides (0 keeps it still)
       formats: formats this scene appears in (e.g. ("long",) for long-form-only scenes)
+      pace: speed multiplier for step lengths and default animation durations
+      subtitles: show each step's narration as a caption
     """
 
     grid: str = "faint"
     grid_drift: float = 0.04
     formats: tuple[str, ...] = ("reel", "short", "long")
+    pace: float = 1.0  # > 1 plays faster, < 1 slower (set from `pace:` in the script)
+    subtitles: bool = False  # show each step's narration as a caption
 
     def setup(self) -> None:
         super().setup()
@@ -55,6 +59,27 @@ class BlueprintScene(MovingCameraScene):
         # Step 3: debug overlay stays on top of everything.
         if RENDER_FLAGS.get("safe_zones"):
             self.add_foreground_mobject(SafeZoneOverlay())
+
+    # ---- subtitles --------------------------------------------------------
+
+    def set_subtitle(self, text: str | None) -> None:
+        """Show `text` as a caption at the bottom of the footer (None removes the current one)."""
+        from blueprint.components.core.text import Label
+
+        old = getattr(self, "_subtitle", None)
+        if old is not None:
+            self.remove_foreground_mobject(old)
+            self.remove(old)
+            self._subtitle = None
+        if not text:
+            return
+        footer = self.region("footer")
+        label = Label(text, size_px=self.profile.min_body_px, muted=False, max_width=footer.width)
+        label.set_stroke(self.theme.palette.background, width=6, background=True)  # keeps it readable
+        label.move_to(footer.center)
+        label.align_to([0, footer.bottom, 0], DOWN)
+        self.add_foreground_mobject(label)
+        self._subtitle = label
 
     # ---- layout -----------------------------------------------------------
 
@@ -84,11 +109,11 @@ class BlueprintScene(MovingCameraScene):
 
     def timing_for(self, index: int, say: str | None, min_duration: float) -> StepTiming:
         """Timing for a step. Estimated from word count now; Phase 3 reads timings.json here."""
-        return default_timing(say, min_duration)
+        return default_timing(say, min_duration, self.pace)
 
     def dur(self, seconds: float) -> float:
         """A default animation duration, stretched for long-form's calmer pace."""
-        return seconds * self.profile.duration_scale
+        return seconds * self.profile.duration_scale / self.pace
 
     def check_safe_area(self, step_index: int) -> list[str]:
         """Warn about anything on screen outside the safe area (runs at the end of every step).

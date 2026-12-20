@@ -34,6 +34,7 @@ class StepRecord:
     planned: float
     end: float = 0.0
     marks: dict[str, float] = field(default_factory=dict)
+    subtitle: str | None = None  # text shown on screen for this step (also written to the .srt)
 
 
 class Step:
@@ -101,5 +102,5 @@ def _clamp(x: float, floor: float, cap: float | None) -> float:
     return min(x, cap) if cap is not None else x
 
 
-def default_timing(say: str | None, min_duration: float) -> StepTiming:
-    return estimate_step(say, min_duration=min_duration)
+def default_timing(say: str | None, min_duration: float, pace: float = 1.0) -> StepTiming:
+    return estimate_step(say, min_duration=min_duration, pace=pace)
