@@ -1,0 +1,18 @@
+# Explainer Studio settings. Paths may use ~ and are resolved relative to this file.
+
+# The app only ever listens on this machine.
+host = "127.0.0.1"
+port = 8765
+
+# Every video is a folder in here: ramble.txt, script.yaml, versions/, renders/, meta.json.
+videos_root = "~/ExplainerStudio/videos"
+
+# The Blueprint library repo (renders run from here so Manim's media/ cache stays in one place).
+blueprint_repo = ".."
+
+# Stage 1 only: renders are faked by copying this sample MP4 (relative to blueprint_repo).
+fake_render = true
+sample_mp4 = "videos/softmax/renders/reel_draft.mp4"
+
+# Open the browser when the server starts.
+open_browser = true

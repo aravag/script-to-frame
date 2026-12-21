@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New video · Explainer Studio</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="page">
+
+<header class="topbar">
+  <a href="/" class="brand">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#F2B84B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="5"/><path d="M9 19V13M14 19V9M19 19V15"/></svg>
+    <span>Explainer Studio</span>
+  </a>
+  <span class="port-pill" id="port-pill"><span class="dot" aria-hidden="true"></span>localhost</span>
+</header>
+
+<main class="main new">
+  <div class="head-stack">
+    <a href="/" class="back">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>All videos</a>
+    <h1>New video</h1>
+  </div>
+
+  <div class="split">
+    <section class="col-main">
+
+      <div class="field">
+        <label for="title">Working title <span class="hint">(becomes the folder name)</span></label>
+        <input id="title" class="input" type="text" placeholder="e.g. Softmax, visually explained" autocomplete="off">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div class="row-between" style="gap: 14px">
+          <div class="seg" role="group" aria-label="Where your ramble comes from" id="source-tabs">
+            <button data-src="typed" aria-pressed="true">Ramble here</button>
+            <button data-src="upload" aria-pressed="false">Upload a file</button>
+            <button data-src="gdoc" aria-pressed="false">Google Doc</button>
+          </div>
+          <div class="seg quiet" role="group" aria-label="Video format" id="format-tabs">
+            <button data-fmt="reel" aria-pressed="true">Reel<span class="sub">9:16</span></button>
+            <button data-fmt="short" aria-pressed="false">Short<span class="sub">9:16</span></button>
+            <button data-fmt="long" aria-pressed="false">Long<span class="sub">16:9</span></button>
+          </div>
+        </div>
+
+        <!-- 1. Type or paste -->
+        <div class="field" data-pane="typed">
+          <label for="ramble">Your ramble</label>
+          <textarea id="ramble" class="textarea" placeholder="Just talk. Dictate with Wispr Flow straight into this box, or paste the whole thing. Messy is fine, the script step cleans it up."></textarea>
+        </div>
+
+        <!-- 2. Upload a file -->
+        <div data-pane="upload" hidden style="display: flex; flex-direction: column; gap: 14px">
+          <div class="source-box drop" id="drop">
+            <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#F2B84B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 27V8M12 15l8-8 8 8M7 29v3h26v-3"/></svg>
+            <p class="t">Drop your Wispr Flow text file here</p>
+            <p class="s">.txt, .md or .docx</p>
+            <button class="btn small" type="button" id="choose">Choose a file</button>
+            <input type="file" id="file" accept=".txt,.md,.docx" hidden>
+          </div>
+          <div id="upload-result" hidden style="display: flex; flex-direction: column; gap: 10px">
+            <span class="file-chip" id="file-chip"></span>
+            <label for="upload-text" class="label">Text from the file <span class="hint">(you can edit it)</span></label>
+            <textarea id="upload-text" class="textarea preview"></textarea>
+          </div>
+        </div>
+
+        <!-- 3. Google Doc link -->
+        <div data-pane="gdoc" hidden style="display: flex; flex-direction: column; gap: 14px">
+          <div class="source-box" style="min-height: 0">
+            <label for="gdoc" class="label">Google Doc link</label>
+            <div class="inline-row">
+              <input id="gdoc" class="input" type="url" placeholder="https://docs.google.com/document/d/…">
+              <button class="btn" type="button" id="fetch-doc">Fetch text</button>
+            </div>
+            <p class="muted-note">Link needs to be viewable by anyone with it. Or download the doc as .docx and use the upload tab instead.</p>
+          </div>
+          <div id="doc-result" hidden style="display: flex; flex-direction: column; gap: 10px">
+            <label for="doc-text" class="label">Text from the doc <span class="hint">(you can edit it)</span></label>
+            <textarea id="doc-text" class="textarea preview"></textarea>
+          </div>
+        </div>
+        <div class="error-box" id="source-error" hidden></div>
+      </div>
+
+      <div class="error-box" id="submit-error" hidden></div>
+
+      <div class="row-between">
+        <label class="check"><input type="checkbox" id="pause">Pause after the script so I can read the YAML first</label>
+        <button class="btn primary big" id="generate" type="button">
+          Generate video
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="aside">
+      <h2>What happens next</h2>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">1</span><div class="txt"><b>Ramble becomes a script</b><span>Claude turns it into a YAML file, scene by scene.</span></div></li>
+        <li><span class="n" aria-hidden="true">2</span><div class="txt"><b>Your library renders it</b><span>Live progress shows here while it runs.</span></div></li>
+        <li><span class="n" aria-hidden="true">3</span><div class="txt"><b>Saved on this laptop</b><span>Preview it, edit the YAML and re-render, or download the MP4 for Premiere.</span></div></li>
+      </ol>
+      <div class="saves-to">
+        <span class="k">Saves to</span>
+        <span class="v" id="saves-to">~/ExplainerStudio/videos/&lt;title&gt;/</span>
+      </div>
+    </aside>
+  </div>
+</main>
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/static/new.js"></script>
+</body>
+</html>

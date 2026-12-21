@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos · Explainer Studio</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="page">
+
+<header class="topbar">
+  <a href="/" class="brand">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#F2B84B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="5"/><path d="M9 19V13M14 19V9M19 19V15"/></svg>
+    <span>Explainer Studio</span>
+  </a>
+  <div class="topbar-right">
+    <span class="port-pill" id="port-pill"><span class="dot" aria-hidden="true"></span>localhost</span>
+    <a href="/new" class="btn-add">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg>
+      Add new video</a>
+  </div>
+</header>
+
+<main class="main">
+  <div class="row-between" style="align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1>Videos</h1>
+      <p class="lede">Each idea is a folder: your ramble, the YAML script, and the rendered video.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Filter videos" id="chips"></div>
+  </div>
+
+  <div id="list" aria-live="polite"></div>
+
+  <a href="/new" class="new-strip" id="new-strip">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+    Start a new video from a ramble</a>
+</main>
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/static/home.js"></script>
+</body>
+</html>
